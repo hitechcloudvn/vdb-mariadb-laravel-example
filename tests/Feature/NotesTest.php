@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Note;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Tests\TestCase;
 
@@ -18,7 +19,7 @@ class NotesTest extends TestCase
 
     public function test_create_list_toggle_and_delete(): void
     {
-        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
+        $this->withoutMiddleware(ValidateCsrfToken::class);
 
         $this->post('/notes', ['title' => 'Nấu phở bò', 'body' => 'Mua bánh phở tươi'])
             ->assertRedirect('/');
@@ -36,7 +37,7 @@ class NotesTest extends TestCase
 
     public function test_validation(): void
     {
-        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
+        $this->withoutMiddleware(ValidateCsrfToken::class);
 
         $this->post('/notes', ['title' => ''])->assertSessionHasErrors('title');
         $this->post('/notes', ['title' => str_repeat('ă', 201)])->assertSessionHasErrors('title');

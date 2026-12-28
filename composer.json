@@ -11,6 +11,7 @@
         "fakerphp/faker": "^1.24",
         "larastan/larastan": "^3.0",
         "laravel/pint": "^1.20",
+        "mockery/mockery": "^1.6",
         "phpunit/phpunit": "^11.5"
     },
     "autoload": {
@@ -30,7 +31,7 @@
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
         ],
-        "test": "@php artisan test",
+        "test": "phpunit",
         "lint": ["pint --test", "phpstan analyse --memory-limit=1G"]
     },
     "config": {

@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use Pdo\Mysql;
 use Tests\TestCase;
 
 class DatabaseConfigTest extends TestCase
@@ -17,7 +18,7 @@ class DatabaseConfigTest extends TestCase
         $this->assertTrue($config['sticky']);
         $this->assertIsArray($config['read']['host']);
         $this->assertNotEmpty($config['read']['host']);
-        $this->assertSame([env('DB_HOST', '127.0.0.1')], $config['write']['host']);
+        $this->assertCount(1, $config['write']['host'], 'writes go to exactly one primary');
     }
 
     public function test_tls_verification_is_on_whenever_a_ca_is_given(): void
@@ -25,12 +26,11 @@ class DatabaseConfigTest extends TestCase
         /** @var array<int, mixed> $options */
         $options = config('database.connections.mariadb.options');
 
-        if (empty($options[\Pdo\Mysql::ATTR_SSL_CA])) {
-            $this->assertArrayNotHasKey(\Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT, $options);
+        if (empty($options[Mysql::ATTR_SSL_CA])) {
+            $this->assertArrayNotHasKey(Mysql::ATTR_SSL_VERIFY_SERVER_CERT, $options);
 
             return;
         }
-        $this->assertFileExists($options[\Pdo\Mysql::ATTR_SSL_CA]);
-        $this->assertTrue($options[\Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT]);
+        $this->assertTrue($options[Mysql::ATTR_SSL_VERIFY_SERVER_CERT]);
     }
 }

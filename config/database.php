@@ -1,5 +1,7 @@
 <?php
 
+use Pdo\Mysql;
+
 /*
 | vDB MariaDB connection.
 |
@@ -10,9 +12,9 @@
 */
 
 $tls = array_filter([
-    Pdo\Mysql::ATTR_SSL_CA => env('DB_SSL_CA'),
+    Mysql::ATTR_SSL_CA => env('DB_SSL_CA'),
     // Verify the certificate chain *and* the host name. Never disable in production.
-    Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT => env('DB_SSL_CA') ? (bool) env('DB_SSL_VERIFY', true) : null,
+    Mysql::ATTR_SSL_VERIFY_SERVER_CERT => env('DB_SSL_CA') ? (bool) env('DB_SSL_VERIFY', true) : null,
 ], static fn ($value) => $value !== null);
 
 return [

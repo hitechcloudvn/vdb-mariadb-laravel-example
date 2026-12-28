@@ -35,7 +35,7 @@ export DB_HOST=127.0.0.1 DB_READ_HOST=127.0.0.1 DB_USERNAME=app DB_SSL_CA=$PWD/c
 php artisan migrate --seed
 php artisan vdb:check --require-tls
 php artisan serve                                # http://localhost:8000
-php artisan test
+vendor/bin/phpunit
 ```
 
 ## Kết nối tới vDB MariaDB

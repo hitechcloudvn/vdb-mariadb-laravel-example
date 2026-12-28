@@ -6,6 +6,7 @@ use App\Models\Note;
 use App\Support\DatabaseReport;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\DB;
+use Pdo\Mysql;
 use Tests\TestCase;
 
 class ConnectionTest extends TestCase
@@ -15,7 +16,7 @@ class ConnectionTest extends TestCase
     public function test_connection_is_encrypted_when_a_ca_is_configured(): void
     {
         $options = (array) config('database.connections.mariadb.options');
-        if (empty($options[\Pdo\Mysql::ATTR_SSL_CA])) {
+        if (empty($options[Mysql::ATTR_SSL_CA])) {
             $this->markTestSkipped('DB_SSL_CA not set');
         }
         $this->assertNotSame('', (new DatabaseReport(DB::connection()))->tlsVersion());
@@ -45,7 +46,9 @@ class ConnectionTest extends TestCase
 
     public function test_vdb_check_command(): void
     {
-        $this->artisan('vdb:check', ['--require-tls' => (bool) env('DB_SSL_CA')])
+        $options = (array) config('database.connections.mariadb.options');
+
+        $this->artisan('vdb:check', ['--require-tls' => ! empty($options[Mysql::ATTR_SSL_CA])])
             ->expectsOutputToContain('utf8mb4_uca1400_vietnamese_ai_ci (supported)')
             ->assertSuccessful();
     }

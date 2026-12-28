@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Illuminate\Database\Connection;
+use Illuminate\Database\QueryException;
 use RuntimeException;
 
 /**
@@ -27,7 +28,18 @@ final class DatabaseReport
 
     public function supportsCollation(string $collation): bool
     {
-        return $this->scalar('SELECT COUNT(*) FROM information_schema.COLLATIONS WHERE COLLATION_NAME = ?', [$collation]) > 0;
+        // information_schema.COLLATIONS lists UCA-14 collations by their short name
+        // (uca1400_vietnamese_ai_ci), so ask the server to use the full name instead.
+        if (preg_match('/^[a-z0-9_]+$/', $collation) !== 1) {
+            return false;
+        }
+        try {
+            $this->db->selectOne("SELECT _utf8mb4'a' COLLATE {$collation} AS probe", useReadPdo: false);
+
+            return true;
+        } catch (QueryException) {
+            return false;
+        }
     }
 
     public function tableCollation(string $table): string
