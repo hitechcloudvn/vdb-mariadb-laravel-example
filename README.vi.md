@@ -1,12 +1,27 @@
-> [English](README.md) | **Tiếng Việt**
+<p align="center"><img src="docs/presentation/images/banner-vi.png" alt="Ứng dụng ghi chú Laravel trên vDB MariaDB: Laravel 12 với TLS có kiểm tra, tách đọc/ghi, collation tiếng Việt và tìm toàn văn"></p>
 
-# vdb-mariadb-laravel-example
+# Ứng dụng ghi chú Laravel trên vDB MariaDB
 
-[![CI](https://github.com/hitechcloudvn/vdb-mariadb-laravel-example/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-laravel-example/actions/workflows/ci.yml)
+[English](README.md) · **Tiếng Việt**
 
-Ứng dụng ghi chú / việc cần làm nhỏ bằng Laravel 12, giao diện tiếng Việt, chạy trên
-[vDB MariaDB](https://hitechcloud.vn/vdb-mariadb/), minh hoạ các cấu hình cơ sở dữ liệu quan trọng khi
-chạy thật:
+Ứng dụng ghi chú và việc cần làm nhỏ, giao diện tiếng Việt, dành cho lập trình viên Laravel chuyển sang HiTechCloud vDB MariaDB. Phần đáng xem là cấu hình database: `config/database.php` có TLS kiểm tra chứng chỉ, tách máy đọc và máy ghi, collation tiếng Việt. Lệnh `vdb:check` cho biết máy chủ đã cấu hình đúng chưa. Cần PHP 8.4, Composer và Docker.
+
+> Dự án độc lập của HiTechCloud. Không phải sản phẩm chính thức của, và không được MariaDB Foundation hay MariaDB plc bảo trợ. MariaDB là nhãn hiệu của MariaDB plc / MariaDB Foundation.
+
+**Showcase**: [tính năng, luồng xử lý, thành phần](docs/presentation/SHOWCASE.vi.md) · **Bài giới thiệu**: [PowerPoint](docs/presentation/vdb-mariadb-laravel-example-vi.pptx), [PDF](docs/presentation/vdb-mariadb-laravel-example-vi.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-vi.png" alt="Ứng dụng minh hoạ điều gì: TLS có kiểm tra; Tách đọc/ghi; Collation tiếng Việt; Tìm kiếm toàn văn; Lệnh kiểm tra máy chủ; Test trên ba phiên bản"></p>
+
+<p align="center">
+<img src="docs/presentation/images/shot-home.png" width="49%" alt="Ghi chú từ seeder tiếng Việt, chạy trên máy">
+<img src="docs/presentation/images/shot-search.png" width="49%" alt="Tìm &quot;ha nôi&quot; vẫn ra &quot;Hà Nội&quot;">
+</p>
+
+## Cách hoạt động
+
+<p align="center"><img src="docs/presentation/images/flow-vi.png" alt="Request từ trình duyệt → Kiểm dữ liệu → Ghi → Đọc lại → Tìm kiếm"></p>
+
+## Chi tiết phần database
 
 * **TLS có kiểm tra**: `DB_SSL_CA` + `Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT` (chuỗi chứng chỉ và tên máy chủ).
 * **Tách đọc/ghi**: ghi vào `DB_HOST`, đọc từ `DB_READ_HOST` (một hoặc nhiều read replica), bật
@@ -14,12 +29,6 @@ chạy thật:
 * **Collation tiếng Việt**: bảng dùng `utf8mb4_uca1400_vietnamese_ai_ci` (MariaDB 10.10+).
 * **Tìm kiếm toàn văn**: InnoDB `FULLTEXT (title, body)` qua `whereFullText`, xếp hạng bằng `MATCH … AGAINST`.
 * **Migration**, factory, seeder tiếng Việt và lệnh kiểm tra `php artisan vdb:check`.
-
-> Dự án độc lập của HiTechCloud. Không phải sản phẩm chính thức của, và không được MariaDB Foundation
-> hay MariaDB plc bảo trợ. MariaDB là nhãn hiệu của MariaDB plc / MariaDB Foundation.
-
-Feature test chạy trong CI trên **MariaDB 10.11, 11.4 và 11.8 chỉ nhận TLS** (các bản LTS vDB MariaDB
-cung cấp).
 
 ## Chạy nhanh (MariaDB cục bộ trong Docker)
 
@@ -34,9 +43,11 @@ scripts/start-mariadb.sh 11.4                    # hoặc 10.11 / 11.8
 export DB_HOST=127.0.0.1 DB_READ_HOST=127.0.0.1 DB_USERNAME=app DB_SSL_CA=$PWD/certs/ca.pem
 php artisan migrate --seed
 php artisan vdb:check --require-tls
-php artisan serve                                # http://localhost:8000
+php artisan serve --no-reload                    # http://localhost:8000
 vendor/bin/phpunit
 ```
+
+`--no-reload` để `artisan serve` dùng các biến đã export. Thiếu tuỳ chọn này thì giá trị trong `.env` được dùng; bạn cũng có thể ghi cấu hình thẳng vào đó.
 
 ## Kết nối tới vDB MariaDB
 
@@ -100,7 +111,18 @@ Chỉ mục FULLTEXT chỉ thấy các dòng **đã commit**, vì vậy test dù
 * [vdb-mariadb-workshop](https://github.com/hitechcloudvn/vdb-mariadb-workshop): bài thực hành
 * Công cụ AI chính thức của MariaDB (MCP và plugin cho agent): [mariadb/ai-plugins](https://github.com/mariadb/ai-plugins)
 
+## CI
+
+[![CI](https://github.com/hitechcloudvn/vdb-mariadb-laravel-example/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-laravel-example/actions/workflows/ci.yml)
+
+Feature test chạy trong CI trên **MariaDB 10.11, 11.4 và 11.8 chỉ nhận TLS** (các bản LTS vDB MariaDB
+cung cấp).
+
 ## Giấy phép
 
 [Apache-2.0](LICENSE) © 2026 HiTechCloud. Laravel dùng giấy phép MIT của Taylor Otwell; được Composer
 cài đặt, không chép vào kho này.
+
+## Tài liệu dự án
+
+[Giấy phép](LICENSE) · [Chính sách bảo mật](SECURITY.md) · [Đóng góp](CONTRIBUTING.md) · [Quy tắc ứng xử](CODE_OF_CONDUCT.md) · [Hỗ trợ](SUPPORT.md) · [Nhật ký thay đổi](CHANGELOG.md)

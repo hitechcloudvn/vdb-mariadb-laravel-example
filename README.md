@@ -1,11 +1,27 @@
-> **English** | [Tiếng Việt](README.vi.md)
+<p align="center"><img src="docs/presentation/images/banner-en.png" alt="Laravel notes app on vDB MariaDB: Laravel 12 with verified TLS, read/write split, Vietnamese collation and full-text search"></p>
 
-# vdb-mariadb-laravel-example
+# Laravel notes app on vDB MariaDB
 
-[![CI](https://github.com/hitechcloudvn/vdb-mariadb-laravel-example/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-laravel-example/actions/workflows/ci.yml)
+**English** · [Tiếng Việt](README.vi.md)
 
-A small Laravel 12 notes/to-do app in Vietnamese on [vDB MariaDB](https://hitechcloud.vn/en/vdb-mariadb/),
-showing the database settings that matter in production:
+A small notes and to-do app with a Vietnamese interface, made for Laravel developers who move to HiTechCloud vDB MariaDB. The value is in the database settings: `config/database.php` shows verified TLS, separate read and write hosts, and a Vietnamese collation. The `vdb:check` command tells you whether your server is set up as expected. Needs PHP 8.4, Composer and Docker.
+
+> Independent project by HiTechCloud. Not an official product of, and not endorsed by, the MariaDB Foundation or MariaDB plc. MariaDB is a trademark of MariaDB plc / MariaDB Foundation.
+
+**Showcase**: [features, flow, components](docs/presentation/SHOWCASE.md) · **Overview deck**: [PowerPoint](docs/presentation/vdb-mariadb-laravel-example-en.pptx), [PDF](docs/presentation/vdb-mariadb-laravel-example-en.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-en.png" alt="What the app demonstrates: Verified TLS; Read/write split; Vietnamese collation; Full-text search; Server check command; Tests on three versions"></p>
+
+<p align="center">
+<img src="docs/presentation/images/shot-home.png" width="49%" alt="Notes from the Vietnamese seeder, local run">
+<img src="docs/presentation/images/shot-search.png" width="49%" alt="Searching &quot;ha nôi&quot; finds &quot;Hà Nội&quot;">
+</p>
+
+## How it works
+
+<p align="center"><img src="docs/presentation/images/flow-en.png" alt="Browser request → Validate → Write → Read → Search"></p>
+
+## Database details
 
 * **TLS with verification**: `DB_SSL_CA` + `Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT` (chain and host name).
 * **Read/write split**: writes to `DB_HOST`, reads to `DB_READ_HOST` (one or more read replicas),
@@ -13,12 +29,6 @@ showing the database settings that matter in production:
 * **Vietnamese collation**: tables in `utf8mb4_uca1400_vietnamese_ai_ci` (MariaDB 10.10+).
 * **Full-text search**: InnoDB `FULLTEXT (title, body)` through `whereFullText`, ranked by `MATCH … AGAINST`.
 * **Migrations**, a factory, a Vietnamese seeder and an `php artisan vdb:check` health command.
-
-> Independent project by HiTechCloud. Not an official product of, and not endorsed by, the MariaDB
-> Foundation or MariaDB plc. MariaDB is a trademark of MariaDB plc / MariaDB Foundation.
-
-Feature tests run in CI against a **TLS-only MariaDB 10.11, 11.4 and 11.8** (the LTS versions
-vDB MariaDB offers).
 
 ## Quick start (local MariaDB in Docker)
 
@@ -33,9 +43,11 @@ scripts/start-mariadb.sh 11.4                    # or 10.11 / 11.8
 export DB_HOST=127.0.0.1 DB_READ_HOST=127.0.0.1 DB_USERNAME=app DB_SSL_CA=$PWD/certs/ca.pem
 php artisan migrate --seed
 php artisan vdb:check --require-tls
-php artisan serve                                # http://localhost:8000
+php artisan serve --no-reload                    # http://localhost:8000
 vendor/bin/phpunit
 ```
+
+`--no-reload` lets `artisan serve` pass the exported variables on. Without it the values in `.env` are used; you can also write your settings there.
 
 ## Connect to vDB MariaDB
 
@@ -99,7 +111,18 @@ instead of `RefreshDatabase`.
 * [vdb-mariadb-workshop](https://github.com/hitechcloudvn/vdb-mariadb-workshop): hands-on labs
 * Official MariaDB AI tooling (MCP and agent plugins): [mariadb/ai-plugins](https://github.com/mariadb/ai-plugins)
 
+## CI
+
+[![CI](https://github.com/hitechcloudvn/vdb-mariadb-laravel-example/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-laravel-example/actions/workflows/ci.yml)
+
+Feature tests run in CI against a **TLS-only MariaDB 10.11, 11.4 and 11.8** (the LTS versions
+vDB MariaDB offers).
+
 ## License
 
 [Apache-2.0](LICENSE) © 2026 HiTechCloud. Laravel is MIT-licensed by Taylor Otwell; it is installed
 by Composer, not vendored here.
+
+## Project documents
+
+[License](LICENSE) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
